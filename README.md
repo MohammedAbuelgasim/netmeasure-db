@@ -32,6 +32,16 @@ NetMeasure DB is a database design project for a fictional internet speed test t
 
 A server, network, or device can be associated with many tests. Each test can have multiple measurements, events, and raw payloads.
 
+```mermaid
+erDiagram
+    servers |o--o{ tests : hosts
+    networks |o--o{ tests : used_by
+    devices |o--o{ tests : runs
+    tests ||--o{ measurements : has
+    tests ||--o{ test_events : logs
+    tests ||--o{ raw_payloads : stores
+```
+
 ## Features
 
 - Foreign keys and check constraints to help maintain data integrity.
@@ -84,8 +94,16 @@ SELECT submit_test('{
 }');
 
 SELECT metric, value, unit
-FROM measurements;
+FROM measurements
+ORDER BY metric;
 ```
+
+Expected result:
+
+| metric   | value | unit |
+| -------- | ----- | ---- |
+| download | 5     | Mbps |
+| ping     | 80    | ms   |
 
 The example assumes that the `submit_test()` function and the schema have been created successfully.
 

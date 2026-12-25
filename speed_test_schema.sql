@@ -82,7 +82,7 @@ create index test_events_test_id_idx on test_events (test_id);
 create table raw_payloads (
   payload_id   integer generated always as identity primary key,
   test_id      uuid not null references tests(test_id),
-  payload_json jsonb not null,      -- the app removes IP addresses before sending
+  payload_json jsonb not null,      -- clients must remove IP addresses before sending
   received_at  timestamptz not null default now()
 );
 create index raw_payloads_test_id_idx on raw_payloads (test_id);
@@ -132,6 +132,12 @@ begin
 
   if pg_column_size(payload) > 200000 then
     raise exception 'payload is too large';
+  end if;
+
+  -- A stored test that is still running is rejected, not silently ignored
+  if exists (select 1 from tests t
+             where t.test_id = v_test_id and t.status = 'running') then
+    raise exception 'test is still running';
   end if;
 
   -- Already saved: return the same id
